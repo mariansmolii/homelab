@@ -14,6 +14,10 @@ projects:
 
 workflows:
   default:
+    env_vars:
+      commands:
+        - name: GITHUB_TOKEN
+          value_from: TF_GITHUB_TOKEN
     plan:
       steps:
         - init:

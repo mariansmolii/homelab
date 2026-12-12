@@ -123,6 +123,8 @@ jobs:
     uses: ./.github/workflows/opentaco.yml
     with:
       operation: plan
+    secrets:
+      CI_APP_PRIVATE_KEY: ${{ secrets.CI_APP_PRIVATE_KEY }}
 
   terraform-ci:
     name: Terraform CI
@@ -155,4 +157,5 @@ jobs:
     with:
       operation: apply
     secrets:
+      CI_APP_PRIVATE_KEY: ${{ secrets.CI_APP_PRIVATE_KEY }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
