@@ -20,15 +20,15 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 Use `<type>: <summary>` or `<type>(<scope>): <summary>` when naming the affected
 component helps.
 
-| Type | Use for |
-| --- | --- |
-| `feat` | New functionality |
-| `fix` | Bug fixes |
-| `docs` | Documentation |
+| Type       | Use for                               |
+| ---------- | ------------------------------------- |
+| `feat`     | New functionality                     |
+| `fix`      | Bug fixes                             |
+| `docs`     | Documentation                         |
 | `refactor` | Restructuring that preserves behavior |
-| `test` | Tests |
-| `ci` | CI workflows |
-| `chore` | Maintenance and dependency updates |
+| `test`     | Tests                                 |
+| `ci`       | CI workflows                          |
+| `chore`    | Maintenance and dependency updates    |
 
 Start the summary with an imperative verb, keep it short, and omit the final
 period. Add a body only when the reason or impact needs explanation. Separate
