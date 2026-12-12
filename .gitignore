@@ -1,0 +1,34 @@
+# Local credentials and variables
+.aws/
+.terraformrc
+terraform.rc
+*.tfvars
+*.tfvars.json
+
+# Provider downloads and local state, including .terraform.tfstate.lock.info
+# Keep .terraform.lock.hcl in version control.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Saved plans and their JSON exports
+tfplan
+tfplan.*
+*.tfplan
+*.tfplan.*
+planout
+
+# Temporary backend overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Local Terraform tests and mock providers
+/infrastructure/**/tests/
+*.tftest.hcl
+*.tftest.json
+*.tfmock.hcl
+*.tfmock.json
