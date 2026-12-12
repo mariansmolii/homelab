@@ -2,12 +2,11 @@ name: Terraform
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, closed]
 
 permissions: {}
 
 concurrency:
-  group: terraform-${{ github.event.pull_request.number }}-${{ github.event.action == 'closed' && 'merge' || 'check' }}
+  group: terraform-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -37,7 +36,7 @@ jobs:
   checks:
     name: Format, lint, validate
     needs: changes
-    if: github.event.action != 'closed' && needs.changes.outputs.terraform == 'true'
+    if: needs.changes.outputs.terraform == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -71,7 +70,6 @@ jobs:
     name: Terraform docs
     needs: changes
     if: >-
-      github.event.action != 'closed' &&
       needs.changes.outputs.terraform == 'true' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
@@ -129,33 +127,10 @@ jobs:
   terraform-ci:
     name: Terraform CI
     needs: [changes, checks, docs, plan]
-    if: always() && github.event.action != 'closed'
+    if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Fail if any job failed
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
-
-  apply:
-    name: Apply
-    needs: changes
-    if: >-
-      github.event.pull_request.merged &&
-      github.event.pull_request.base.ref == 'main' &&
-      needs.changes.outputs.terraform == 'true'
-    concurrency:
-      group: terraform-state
-      queue: max
-    permissions:
-      contents: read
-      id-token: write
-      issues: read
-      pull-requests: write
-      statuses: write
-    uses: ./.github/workflows/opentaco.yml
-    with:
-      operation: apply
-    secrets:
-      CI_APP_PRIVATE_KEY: ${{ secrets.CI_APP_PRIVATE_KEY }}
-      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
