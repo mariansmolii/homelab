@@ -14,10 +14,11 @@ variable "settings" {
   type = object({
     description  = optional(string)
     homepage_url = optional(string)
-    visibility   = optional(string, "private")
+    visibility   = optional(string, "public")
     topics       = optional(set(string), [])
     auto_init    = optional(bool, true)
     is_template  = optional(bool, false)
+    archived     = optional(bool, false)
 
     has_issues      = optional(bool, true)
     has_projects    = optional(bool, false)
@@ -28,6 +29,11 @@ variable "settings" {
     allow_auto_merge       = optional(bool, false)
     allow_update_branch    = optional(bool, false)
     delete_branch_on_merge = optional(bool, false)
+
+    merge_commit_title          = optional(string, "MERGE_MESSAGE")
+    merge_commit_message        = optional(string, "PR_TITLE")
+    squash_merge_commit_title   = optional(string, "COMMIT_OR_PR_TITLE")
+    squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")
 
     protect_default_branch            = optional(bool, false)
     required_approving_review_count   = optional(number, 0)
@@ -48,6 +54,22 @@ variable "settings" {
       length(setsubtract(var.settings.merge_methods, ["merge", "squash", "rebase"])) == 0
     )
     error_message = "Select at least one merge method from merge, squash, and rebase."
+  }
+
+  validation {
+    condition = (
+      contains(["MERGE_MESSAGE", "PR_TITLE"], var.settings.merge_commit_title) &&
+      contains(["PR_TITLE", "PR_BODY", "BLANK"], var.settings.merge_commit_message)
+    )
+    error_message = "The merge commit title must be MERGE_MESSAGE or PR_TITLE, and the message must be PR_TITLE, PR_BODY, or BLANK."
+  }
+
+  validation {
+    condition = (
+      contains(["COMMIT_OR_PR_TITLE", "PR_TITLE"], var.settings.squash_merge_commit_title) &&
+      contains(["COMMIT_MESSAGES", "PR_BODY", "BLANK"], var.settings.squash_merge_commit_message)
+    )
+    error_message = "The squash commit title must be COMMIT_OR_PR_TITLE or PR_TITLE, and the message must be COMMIT_MESSAGES, PR_BODY, or BLANK."
   }
 
   validation {
