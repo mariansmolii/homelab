@@ -15,5 +15,10 @@ locals {
       ref     = "refs/heads/main"
       actions = ["s3:GetObject", "s3:PutObject"]
     }
+    drift = {
+      subject = "${local.github_subject}:environment:terraform-drift"
+      ref     = "refs/heads/main"
+      actions = ["s3:GetObject"]
+    }
   }
 }

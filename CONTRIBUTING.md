@@ -53,8 +53,10 @@ BREAKING CHANGE: Replace subnet_id with subnet_ids and pass a list.
 - Open a PR against `main` and use the commit format for its title.
 - Keep the description brief. Explain why the change matters only if the
   title leaves that unclear. Link a related issue when useful.
-- Run the relevant checks and summarize the results. Mention any checks you
-  skipped and why.
+- Run `mise run check` after changing Terraform. Summarize the results and
+  mention any checks you skipped and why.
+- Read the plan on the pull request before merging. Merging into `main`
+  applies Terraform changes right away.
 - Flag downtime, resource replacements, data loss risks, or manual steps
   before merging. Include rollback instructions when needed.
 - Review the diff for unrelated changes, credentials, state files, and saved

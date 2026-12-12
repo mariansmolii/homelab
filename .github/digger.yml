@@ -1,0 +1,31 @@
+telemetry: false
+pr_locks: false
+
+projects:
+  - name: infrastructure
+    dir: infrastructure
+    include_patterns:
+      - mise.toml
+      - ../.github/digger.yml
+      - ../.github/workflows/opentaco.yml
+    exclude_patterns:
+      - ./bootstrap/**
+      - "**/*.md"
+
+workflows:
+  default:
+    plan:
+      steps:
+        - init:
+            extra_args: ["-lockfile=readonly"]
+        - plan:
+            extra_args: ["-lock=false"]
+    apply:
+      steps:
+        - init:
+            extra_args: ["-lockfile=readonly"]
+        - apply
+    workflow_configuration:
+      on_pull_request_pushed: [digger plan]
+      on_pull_request_closed: [digger unlock]
+      on_commit_to_default: [digger apply]

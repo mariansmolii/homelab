@@ -1,0 +1,24 @@
+name: Terraform drift
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+      timezone: Europe/Kyiv
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  drift:
+    name: Drift
+    concurrency:
+      group: terraform-state
+      queue: max
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/opentaco.yml
+    with:
+      operation: drift
+    secrets:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
