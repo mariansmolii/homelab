@@ -28,7 +28,7 @@ variable "settings" {
     merge_methods          = optional(set(string), ["merge", "squash", "rebase"])
     allow_auto_merge       = optional(bool, false)
     allow_update_branch    = optional(bool, false)
-    delete_branch_on_merge = optional(bool, false)
+    delete_branch_on_merge = optional(bool, true)
 
     merge_commit_title          = optional(string, "MERGE_MESSAGE")
     merge_commit_message        = optional(string, "PR_TITLE")
