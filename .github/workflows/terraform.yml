@@ -1,0 +1,161 @@
+name: Terraform
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions: {}
+
+concurrency:
+  group: terraform-${{ github.event.pull_request.number }}-${{ github.event.action == 'closed' && 'merge' || 'check' }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      terraform: ${{ steps.filter.outputs.terraform }}
+    steps:
+      - name: Filter changed paths
+        id: filter
+        uses: dorny/paths-filter@v4.0.3
+        with:
+          filters: |
+            terraform:
+              - infrastructure/**
+              - mise.toml
+              - .tflint.hcl
+              - .terraform-docs.yml
+              - .github/digger.yml
+              - .github/workflows/opentaco.yml
+              - .github/workflows/terraform.yml
+
+  checks:
+    name: Format, lint, validate
+    needs: changes
+    if: github.event.action != 'closed' && needs.changes.outputs.terraform == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        id: tools
+        uses: jdx/mise-action@v5.6.0
+        with:
+          version: 2026.12.6
+
+      - name: Check formatting
+        run: mise run fmt
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: mise run lint
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Validate
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: mise run validate
+
+  docs:
+    name: Terraform docs
+    needs: changes
+    if: >-
+      github.event.action != 'closed' &&
+      needs.changes.outputs.terraform == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Check out the pull request branch
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Install tools
+        uses: jdx/mise-action@v5.6.0
+        with:
+          version: 2026.12.6
+
+      - name: Generate docs
+        run: mise run docs
+
+      - name: Commit and push changes
+        run: |
+          git add infrastructure/modules
+          if git diff --cached --quiet; then
+            echo "The docs are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs(terraform): update module reference"
+          git push
+
+  plan:
+    name: Plan
+    needs: [checks, docs]
+    permissions:
+      contents: read
+      id-token: write
+      issues: read
+      pull-requests: write
+      statuses: write
+    uses: ./.github/workflows/opentaco.yml
+    with:
+      operation: plan
+    secrets:
+      CI_APP_PRIVATE_KEY: ${{ secrets.CI_APP_PRIVATE_KEY }}
+
+  terraform-ci:
+    name: Terraform CI
+    needs: [changes, checks, docs, plan]
+    if: always() && github.event.action != 'closed'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any job failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+
+  apply:
+    name: Apply
+    needs: changes
+    if: >-
+      github.event.pull_request.merged &&
+      github.event.pull_request.base.ref == 'main' &&
+      needs.changes.outputs.terraform == 'true'
+    concurrency:
+      group: terraform-state
+      queue: max
+    permissions:
+      contents: read
+      id-token: write
+      issues: read
+      pull-requests: write
+      statuses: write
+    uses: ./.github/workflows/opentaco.yml
+    with:
+      operation: apply
+    secrets:
+      CI_APP_PRIVATE_KEY: ${{ secrets.CI_APP_PRIVATE_KEY }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
