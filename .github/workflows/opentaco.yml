@@ -40,7 +40,7 @@ jobs:
         with:
           client-id: ${{ vars.CI_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
-          permission-administration: ${{ inputs.operation == 'apply' && 'write' || 'read' }}
+          permission-administration: write
 
       - name: Run OpenTaco
         uses: diggerhq/digger@v0.6.157
