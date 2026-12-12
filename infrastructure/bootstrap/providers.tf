@@ -10,3 +10,7 @@ provider "aws" {
     }
   }
 }
+
+provider "github" {
+  owner = "mariansmolii"
+}

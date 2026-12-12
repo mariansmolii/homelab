@@ -120,19 +120,21 @@ Do not delete the whole `module "github"` block. That bypasses
 repository. Review plans for unexpected removals or replacements.
 
 <!-- BEGIN_TF_DOCS -->
+<!-- prettier-ignore-start -->
+
 
 ## Requirements
 
-| Name                                                                     | Version            |
-| ------------------------------------------------------------------------ | ------------------ |
-| <a name="requirement_terraform"></a> [terraform](#requirement_terraform) | >= 1.15.0, < 2.0.0 |
-| <a name="requirement_github"></a> [github](#requirement_github)          | >= 6.13.0          |
+| Name | Version |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.15.0, < 2.0.0 |
+| <a name="requirement_github"></a> [github](#requirement\_github) | >= 6.13.0 |
 
 ## Providers
 
-| Name                                                      | Version   |
-| --------------------------------------------------------- | --------- |
-| <a name="provider_github"></a> [github](#provider_github) | >= 6.13.0 |
+| Name | Version |
+| ---- | ------- |
+| <a name="provider_github"></a> [github](#provider\_github) | >= 6.13.0 |
 
 ## Modules
 
@@ -140,27 +142,27 @@ No modules.
 
 ## Resources
 
-| Name                                                                                                                                             | Type     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| [github_repository.this](https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository)                           | resource |
+| Name | Type |
+| ---- | ---- |
+| [github_repository.this](https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository) | resource |
 | [github_repository_ruleset.default_branch](https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository_ruleset) | resource |
 
 ## Inputs
 
-| Name                                                      | Description                                                    | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Default | Required |
-| --------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | :------: |
-| <a name="input_name"></a> [name](#input_name)             | Repository name without the owner prefix.                      | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | n/a     |   yes    |
-| <a name="input_settings"></a> [settings](#input_settings) | Repository settings and optional rules for the default branch. | <pre>object({<br/> description = optional(string)<br/> homepage_url = optional(string)<br/> visibility = optional(string, "public")<br/> topics = optional(set(string), [])<br/> auto_init = optional(bool, true)<br/> is_template = optional(bool, false)<br/> archived = optional(bool, false)<br/><br/> has_issues = optional(bool, true)<br/> has_projects = optional(bool, false)<br/> has_wiki = optional(bool, false)<br/> has_discussions = optional(bool, false)<br/><br/> merge_methods = optional(set(string), ["merge", "squash", "rebase"])<br/> allow_auto_merge = optional(bool, false)<br/> allow_update_branch = optional(bool, false)<br/> delete_branch_on_merge = optional(bool, false)<br/><br/> merge_commit_title = optional(string, "MERGE_MESSAGE")<br/> merge_commit_message = optional(string, "PR_TITLE")<br/> squash_merge_commit_title = optional(string, "COMMIT_OR_PR_TITLE")<br/> squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")<br/><br/> protect_default_branch = optional(bool, false)<br/> required_approving_review_count = optional(number, 0)<br/> required_review_thread_resolution = optional(bool, false)<br/> required_status_checks = optional(set(string), [])<br/> })</pre> | `{}`    |    no    |
+| Name | Description | Type | Default | Required |
+| ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_name"></a> [name](#input\_name) | Repository name without the owner prefix. | `string` | n/a | yes |
+| <a name="input_settings"></a> [settings](#input\_settings) | Repository settings and optional rules for the default branch. | <pre>object({<br/>    description  = optional(string)<br/>    homepage_url = optional(string)<br/>    visibility   = optional(string, "public")<br/>    topics       = optional(set(string), [])<br/>    auto_init    = optional(bool, true)<br/>    is_template  = optional(bool, false)<br/>    archived     = optional(bool, false)<br/><br/>    has_issues      = optional(bool, true)<br/>    has_projects    = optional(bool, false)<br/>    has_wiki        = optional(bool, false)<br/>    has_discussions = optional(bool, false)<br/><br/>    merge_methods          = optional(set(string), ["merge", "squash", "rebase"])<br/>    allow_auto_merge       = optional(bool, false)<br/>    allow_update_branch    = optional(bool, false)<br/>    delete_branch_on_merge = optional(bool, false)<br/><br/>    merge_commit_title          = optional(string, "MERGE_MESSAGE")<br/>    merge_commit_message        = optional(string, "PR_TITLE")<br/>    squash_merge_commit_title   = optional(string, "COMMIT_OR_PR_TITLE")<br/>    squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")<br/><br/>    protect_default_branch            = optional(bool, false)<br/>    required_approving_review_count   = optional(number, 0)<br/>    required_review_thread_resolution = optional(bool, false)<br/>    required_status_checks            = optional(set(string), [])<br/>  })</pre> | `{}` | no |
 
 ## Outputs
 
-| Name                                                                       | Description                            |
-| -------------------------------------------------------------------------- | -------------------------------------- |
-| <a name="output_full_name"></a> [full_name](#output_full_name)             | Repository name with the owner prefix. |
-| <a name="output_html_url"></a> [html_url](#output_html_url)                | Repository URL on GitHub.              |
-| <a name="output_name"></a> [name](#output_name)                            | Repository name.                       |
-| <a name="output_node_id"></a> [node_id](#output_node_id)                   | GitHub GraphQL node ID.                |
-| <a name="output_repo_id"></a> [repo_id](#output_repo_id)                   | Numeric GitHub repository ID.          |
-| <a name="output_ssh_clone_url"></a> [ssh_clone_url](#output_ssh_clone_url) | SSH URL for cloning the repository.    |
-
+| Name | Description |
+| ---- | ----------- |
+| <a name="output_full_name"></a> [full\_name](#output\_full\_name) | Repository name with the owner prefix. |
+| <a name="output_html_url"></a> [html\_url](#output\_html\_url) | Repository URL on GitHub. |
+| <a name="output_name"></a> [name](#output\_name) | Repository name. |
+| <a name="output_node_id"></a> [node\_id](#output\_node\_id) | GitHub GraphQL node ID. |
+| <a name="output_repo_id"></a> [repo\_id](#output\_repo\_id) | Numeric GitHub repository ID. |
+| <a name="output_ssh_clone_url"></a> [ssh\_clone\_url](#output\_ssh\_clone\_url) | SSH URL for cloning the repository. |
+<!-- prettier-ignore-end -->
 <!-- END_TF_DOCS -->
