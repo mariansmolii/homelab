@@ -6,8 +6,8 @@ terraform.rc
 *.tfvars.json
 
 # Provider downloads and local state, including .terraform.tfstate.lock.info
-# Keep .terraform.lock.hcl in version control.
 .terraform/
+/infrastructure/modules/*/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 crash.log
