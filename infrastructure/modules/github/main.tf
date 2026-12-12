@@ -19,9 +19,16 @@ resource "github_repository" "this" {
   allow_update_branch    = var.settings.allow_update_branch
   delete_branch_on_merge = var.settings.delete_branch_on_merge
 
+  merge_commit_title          = var.settings.merge_commit_title
+  merge_commit_message        = var.settings.merge_commit_message
+  squash_merge_commit_title   = var.settings.squash_merge_commit_title
+  squash_merge_commit_message = var.settings.squash_merge_commit_message
+
+  archived           = var.settings.archived
   archive_on_destroy = true
 
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [template]
   }
 }

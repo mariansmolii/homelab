@@ -20,15 +20,15 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 Use `<type>: <summary>` or `<type>(<scope>): <summary>` when naming the affected
 component helps.
 
-| Type | Use for |
-| --- | --- |
-| `feat` | New functionality |
-| `fix` | Bug fixes |
-| `docs` | Documentation |
+| Type       | Use for                               |
+| ---------- | ------------------------------------- |
+| `feat`     | New functionality                     |
+| `fix`      | Bug fixes                             |
+| `docs`     | Documentation                         |
 | `refactor` | Restructuring that preserves behavior |
-| `test` | Tests |
-| `ci` | CI workflows |
-| `chore` | Maintenance and dependency updates |
+| `test`     | Tests                                 |
+| `ci`       | CI workflows                          |
+| `chore`    | Maintenance and dependency updates    |
 
 Start the summary with an imperative verb, keep it short, and omit the final
 period. Add a body only when the reason or impact needs explanation. Separate
@@ -53,8 +53,10 @@ BREAKING CHANGE: Replace subnet_id with subnet_ids and pass a list.
 - Open a PR against `main` and use the commit format for its title.
 - Keep the description brief. Explain why the change matters only if the
   title leaves that unclear. Link a related issue when useful.
-- Run the relevant checks and summarize the results. Mention any checks you
-  skipped and why.
+- Run `mise run check` after changing Terraform. Summarize the results and
+  mention any checks you skipped and why.
+- Read the plan on the pull request before merging. Merging into `main`
+  applies Terraform changes right away.
 - Flag downtime, resource replacements, data loss risks, or manual steps
   before merging. Include rollback instructions when needed.
 - Review the diff for unrelated changes, credentials, state files, and saved

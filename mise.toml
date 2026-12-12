@@ -1,0 +1,40 @@
+[tools]
+terraform = "1.17.2"
+tflint = "0.66.0"
+terraform-docs = "0.25.1"
+
+[tasks.fmt]
+description = "Check Terraform formatting"
+run = "terraform fmt -check -diff -recursive infrastructure"
+
+[tasks.lint]
+description = "Lint every Terraform folder"
+run = [
+  "tflint --init",
+  "tflint --recursive --config=\"$PWD/.tflint.hcl\"",
+]
+
+[tasks.validate]
+description = "Validate every Terraform folder"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+git ls-files --cached --others --exclude-standard 'infrastructure/*.tf' |
+  xargs -n1 dirname | sort -u | while read -r dir; do
+    echo "==> $dir"
+    terraform -chdir="$dir" init -backend=false -input=false >/dev/null
+    terraform -chdir="$dir" validate
+  done
+"""
+
+[tasks.docs]
+description = "Regenerate the module READMEs"
+run = """
+git ls-files --cached --others --exclude-standard 'infrastructure/modules/*.tf' |
+  xargs -n1 dirname | sort -u | xargs -n1 terraform-docs
+"""
+
+[tasks.check]
+description = "Run all checks"
+depends = ["fmt", "lint", "validate"]
