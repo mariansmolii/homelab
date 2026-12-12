@@ -48,7 +48,9 @@ jobs:
           no-backend: true
           digger-filename: .github/digger.yml
           configure-checkout: false
-          mode: ${{ inputs.operation == 'drift' && 'drift-detection' || '' }}
+          mode: ${{ inputs.operation == 'drift' && 'drift-detection' || inputs.operation == 'apply' && 'manual' || '' }}
+          command: ${{ inputs.operation == 'apply' && 'digger apply' || '' }}
+          project: ${{ inputs.operation == 'apply' && 'infrastructure' || '' }}
           setup-aws: true
           aws-region: eu-central-1
           aws-role-to-assume: arn:aws:iam::997439899129:role/homelab-terraform-${{ inputs.operation }}
