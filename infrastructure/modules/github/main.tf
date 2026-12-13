@@ -32,3 +32,10 @@ resource "github_repository" "this" {
     ignore_changes  = [template]
   }
 }
+
+resource "github_repository_vulnerability_alerts" "this" {
+  count = var.settings.dependabot_alerts != null && !var.settings.archived ? 1 : 0
+
+  repository = github_repository.this.name
+  enabled    = var.settings.dependabot_alerts
+}

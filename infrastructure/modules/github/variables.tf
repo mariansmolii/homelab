@@ -16,14 +16,16 @@ variable "settings" {
     homepage_url = optional(string)
     visibility   = optional(string, "public")
     topics       = optional(set(string), [])
-    auto_init    = optional(bool, true)
+    auto_init    = optional(bool, false)
     is_template  = optional(bool, false)
     archived     = optional(bool, false)
 
     has_issues      = optional(bool, true)
-    has_projects    = optional(bool, false)
-    has_wiki        = optional(bool, false)
+    has_projects    = optional(bool, true)
+    has_wiki        = optional(bool, true)
     has_discussions = optional(bool, false)
+
+    dependabot_alerts = optional(bool)
 
     merge_methods          = optional(set(string), ["merge", "squash", "rebase"])
     allow_auto_merge       = optional(bool, false)
@@ -35,7 +37,7 @@ variable "settings" {
     squash_merge_commit_title   = optional(string, "COMMIT_OR_PR_TITLE")
     squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")
 
-    protect_default_branch            = optional(bool, false)
+    protect_default_branch            = optional(bool, true)
     required_approving_review_count   = optional(number, 0)
     required_review_thread_resolution = optional(bool, false)
     required_status_checks            = optional(set(string), [])

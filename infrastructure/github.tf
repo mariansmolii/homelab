@@ -1,12 +1,7 @@
 locals {
   repositories = {
     homelab = {
-      visibility   = "public"
-      auto_init    = false
-      has_projects = true
-      has_wiki     = true
-
-      protect_default_branch = true
+      dependabot_alerts      = true
       required_status_checks = ["Terraform CI"]
     }
   }

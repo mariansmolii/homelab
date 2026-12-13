@@ -1,9 +1,9 @@
 # GitHub
 
-Each module instance manages one GitHub repository and an optional ruleset
-for its default branch. Configure the owner and authentication in the root
-module. The module requires Terraform 1.15 or later in the 1.x series and
-`integrations/github` 6.13.0 or later.
+Each module instance manages one GitHub repository, protects its default
+branch and optionally manages Dependabot alerts. Configure the owner and
+authentication in the root module. The module requires Terraform 1.15 or
+later in the 1.x series and `integrations/github` 6.13.0 or later.
 
 ## Use from infrastructure/github.tf
 
@@ -28,14 +28,11 @@ provider "github" {
 
 locals {
   repositories = {
-    homelab = {
-      visibility   = "public"
-      auto_init    = false
-      has_projects = true
-      has_wiki     = true
-    }
+    homelab = {}
 
-    monitoring = {}
+    monitoring = {
+      auto_init = true
+    }
   }
 }
 
@@ -53,14 +50,15 @@ import {
 }
 ```
 
-For an existing repository, set `auto_init = false`, match the current
-settings, and review the import plan before applying it. Delete the `import`
-block after the first apply, because the plan fails if its key is later
-renamed or removed. Enable protection in a separate change after import.
+For an existing repository, match its current settings and review the import
+plan. If it already has a default branch ruleset, import that ruleset into
+`module.github["homelab"].github_repository_ruleset.default_branch[0]` using
+`homelab:<ruleset-id>`. Delete the import blocks after the first apply.
 
 The keys in `local.repositories` are also Terraform instance keys. Use a
-`moved` block when renaming a key. For a new repository with
-`auto_init = false`, push the first commit before enabling protection.
+`moved` block when renaming a key. For a new repository, set `auto_init = true`
+to create the first commit with a README. To push the first commit yourself,
+set `protect_default_branch = false` until that commit is on GitHub.
 
 Repositories are public by default. Set `visibility = "private"` for private
 ones. Importing a private repository without it makes that repository public.
@@ -78,11 +76,13 @@ are optional.
 | `visibility`                                                        | `"public"`                      | Accepts `public` or `private`.                                                     |
 | `description`, `homepage_url`                                       | `null`                          | Project description and homepage.                                                  |
 | `topics`                                                            | `[]`                            | Complete set of repository topics.                                                 |
-| `auto_init`                                                         | `true`                          | Creates an initial README for a new repository.                                    |
+| `auto_init`                                                         | `false`                         | Set to `true` to create an initial README for a new repository.                     |
 | `is_template`                                                       | `false`                         | Allows creating repositories from this template.                                   |
 | `archived`                                                          | `false`                         | Makes the repository read-only. See [Removal](#removal).                           |
 | `has_issues`                                                        | `true`                          | Enables Issues.                                                                    |
-| `has_projects`, `has_wiki`, `has_discussions`                       | `false`                         | Enables each feature independently.                                                |
+| `has_projects`, `has_wiki`                                          | `true`                          | Enables Projects and the wiki.                                                     |
+| `has_discussions`                                                   | `false`                         | Enables Discussions.                                                               |
+| `dependabot_alerts`                                                 | `null`                          | Set to `true` to enable Dependabot alerts or `false` to disable them.                |
 | `merge_methods`                                                     | `["merge", "squash", "rebase"]` | Select at least one merge method.                                                  |
 | `allow_auto_merge`, `allow_update_branch`                           | `false`                         | Controls automatic merging and branch update suggestions.                          |
 | `delete_branch_on_merge`                                            | `true`                          | Deletes the source branch after a pull request merges. Set to `false` to keep it.  |
@@ -90,7 +90,7 @@ are optional.
 | `merge_commit_message`                                              | `"PR_TITLE"`                    | Accepts `PR_TITLE`, `PR_BODY`, or `BLANK`.                                         |
 | `squash_merge_commit_title`                                         | `"COMMIT_OR_PR_TITLE"`          | Accepts `COMMIT_OR_PR_TITLE` or `PR_TITLE`.                                        |
 | `squash_merge_commit_message`                                       | `"COMMIT_MESSAGES"`             | Accepts `COMMIT_MESSAGES`, `PR_BODY`, or `BLANK`.                                  |
-| `protect_default_branch`                                            | `false`                         | Requires pull requests and blocks force pushes and deletion.                       |
+| `protect_default_branch`                                            | `true`                          | Requires pull requests and blocks force pushes and deletion.                       |
 | `required_approving_review_count`                                   | `0`                             | Number of approvals required on a pull request, from 0 to 10.                      |
 | `required_review_thread_resolution`                                 | `false`                         | Requires resolving review threads before merging.                                  |
 | `required_status_checks`                                            | `[]`                            | Set of required CI check names.                                                    |
@@ -99,12 +99,21 @@ The last three settings take effect only with `protect_default_branch = true`.
 The ruleset follows the current default branch. Only require checks that
 already run on pull requests. Check [ruleset availability](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
 for private repositories. After the first successful `Terraform CI` run,
-add these fields to the existing `homelab` settings and review the plan.
+add this field to the existing `homelab` settings and review the plan.
 
 ```hcl
-protect_default_branch = true
 required_status_checks = ["Terraform CI"]
 ```
+
+## Dependabot alerts
+
+Set `dependabot_alerts = true` for an active repository to receive vulnerability
+alerts. Automated security fixes and version update pull requests are configured
+separately.
+
+Omit this setting to leave existing alerts unmanaged when adopting a repository.
+Once Terraform manages alerts, removing the setting or archiving the repository
+removes the resource and disables alerts.
 
 ## Removal
 
@@ -147,13 +156,14 @@ No modules.
 | ---- | ---- |
 | [github_repository.this](https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository) | resource |
 | [github_repository_ruleset.default_branch](https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository_ruleset) | resource |
+| [github_repository_vulnerability_alerts.this](https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository_vulnerability_alerts) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_name"></a> [name](#input\_name) | Repository name without the owner prefix. | `string` | n/a | yes |
-| <a name="input_settings"></a> [settings](#input\_settings) | Repository settings and optional rules for the default branch. | <pre>object({<br/>    description  = optional(string)<br/>    homepage_url = optional(string)<br/>    visibility   = optional(string, "public")<br/>    topics       = optional(set(string), [])<br/>    auto_init    = optional(bool, true)<br/>    is_template  = optional(bool, false)<br/>    archived     = optional(bool, false)<br/><br/>    has_issues      = optional(bool, true)<br/>    has_projects    = optional(bool, false)<br/>    has_wiki        = optional(bool, false)<br/>    has_discussions = optional(bool, false)<br/><br/>    merge_methods          = optional(set(string), ["merge", "squash", "rebase"])<br/>    allow_auto_merge       = optional(bool, false)<br/>    allow_update_branch    = optional(bool, false)<br/>    delete_branch_on_merge = optional(bool, true)<br/><br/>    merge_commit_title          = optional(string, "MERGE_MESSAGE")<br/>    merge_commit_message        = optional(string, "PR_TITLE")<br/>    squash_merge_commit_title   = optional(string, "COMMIT_OR_PR_TITLE")<br/>    squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")<br/><br/>    protect_default_branch            = optional(bool, false)<br/>    required_approving_review_count   = optional(number, 0)<br/>    required_review_thread_resolution = optional(bool, false)<br/>    required_status_checks            = optional(set(string), [])<br/>  })</pre> | `{}` | no |
+| <a name="input_settings"></a> [settings](#input\_settings) | Repository settings and optional rules for the default branch. | <pre>object({<br/>    description  = optional(string)<br/>    homepage_url = optional(string)<br/>    visibility   = optional(string, "public")<br/>    topics       = optional(set(string), [])<br/>    auto_init    = optional(bool, false)<br/>    is_template  = optional(bool, false)<br/>    archived     = optional(bool, false)<br/><br/>    has_issues      = optional(bool, true)<br/>    has_projects    = optional(bool, true)<br/>    has_wiki        = optional(bool, true)<br/>    has_discussions = optional(bool, false)<br/><br/>    dependabot_alerts = optional(bool)<br/><br/>    merge_methods          = optional(set(string), ["merge", "squash", "rebase"])<br/>    allow_auto_merge       = optional(bool, false)<br/>    allow_update_branch    = optional(bool, false)<br/>    delete_branch_on_merge = optional(bool, true)<br/><br/>    merge_commit_title          = optional(string, "MERGE_MESSAGE")<br/>    merge_commit_message        = optional(string, "PR_TITLE")<br/>    squash_merge_commit_title   = optional(string, "COMMIT_OR_PR_TITLE")<br/>    squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")<br/><br/>    protect_default_branch            = optional(bool, true)<br/>    required_approving_review_count   = optional(number, 0)<br/>    required_review_thread_resolution = optional(bool, false)<br/>    required_status_checks            = optional(set(string), [])<br/>  })</pre> | `{}` | no |
 
 ## Outputs
 
