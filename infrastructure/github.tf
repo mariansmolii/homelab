@@ -2,7 +2,7 @@ locals {
   repositories = {
     homelab = {
       dependabot_alerts      = true
-      required_status_checks = ["Terraform CI"]
+      required_status_checks = ["Terraform CI", "Lint GitHub Actions", "Scan for secrets"]
     }
   }
 }
