@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "abandonments:recommended"],
+  "extends": ["config:recommended", "abandonments:recommended", "helpers:pinGitHubActionDigests"],
   "enabledManagers": ["custom.regex", "github-actions", "mise", "terraform", "tflint-plugin"],
   "customManagers": [
     {
@@ -44,7 +44,7 @@
   "packageRules": [
     {
       "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
       "groupName": "GitHub Actions"
     },
     {
