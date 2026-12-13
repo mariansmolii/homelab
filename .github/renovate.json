@@ -13,7 +13,8 @@
       "datasourceTemplate": "github-release-attachments"
     }
   ],
-  "dependencyDashboard": { "enabled": true },
+  "dependencyDashboard": { "enabled": true, "autoclose": true },
+  "labels": ["dependencies", "renovate"],
   "automerge": false,
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
@@ -31,7 +32,8 @@
     "schedule": [],
     "minimumReleaseAge": null,
     "dependencyDashboardApproval": false,
-    "automerge": false
+    "automerge": false,
+    "addLabels": ["security"]
   },
   "packageRules": [
     {
