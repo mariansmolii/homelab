@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "abandonments:recommended", "helpers:pinGitHubActionDigests"],
   "enabledManagers": ["custom.regex", "github-actions", "mise", "terraform", "tflint-plugin"],
   "customManagers": [
     {
@@ -13,7 +13,14 @@
       "datasourceTemplate": "github-release-attachments"
     }
   ],
-  "dependencyDashboard": { "enabled": true },
+  "dependencyDashboard": {
+    "enabled": true,
+    "autoclose": true,
+    "osvVulnerabilitySummary": "unresolved"
+  },
+  "osvVulnerabilityAlerts": true,
+  "configMigration": true,
+  "labels": ["dependencies", "renovate"],
   "automerge": false,
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
@@ -31,12 +38,13 @@
     "schedule": [],
     "minimumReleaseAge": null,
     "dependencyDashboardApproval": false,
-    "automerge": false
+    "automerge": false,
+    "addLabels": ["security"]
   },
   "packageRules": [
     {
       "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
       "groupName": "GitHub Actions"
     },
     {
@@ -64,7 +72,11 @@
     {
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true,
-      "groupName": null
-    }
+      "groupName": null,
+      "addLabels": ["major"]
+    },
+    { "matchCategories": ["ci"], "addLabels": ["ci"] },
+    { "matchCategories": ["docker"], "addLabels": ["docker"] },
+    { "matchCategories": ["terraform"], "addLabels": ["terraform"] }
   ]
 }

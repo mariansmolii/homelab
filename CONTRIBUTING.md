@@ -3,6 +3,12 @@
 Write branch names, commit messages, and pull requests in English. Keep each
 change focused on one goal so it’s easy to review and revert.
 
+## Setup
+
+After cloning, run `mise generate git-pre-commit --write`. The hook runs
+gitleaks on staged changes before each commit. If a secret reaches GitHub,
+rotate it, because removing it from the history doesn't make it private again.
+
 ## Branches
 
 Start from an up-to-date `main`. Use `<type>/<short-description>` with lowercase

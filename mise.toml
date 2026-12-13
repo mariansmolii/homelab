@@ -38,3 +38,8 @@ git ls-files --cached --others --exclude-standard 'infrastructure/modules/*.tf' 
 [tasks.check]
 description = "Run all checks"
 depends = ["fmt", "lint", "validate"]
+
+[tasks.pre-commit]
+description = "Scan staged changes for secrets"
+tools = { gitleaks = "8.30.1" }
+run = "gitleaks git --pre-commit --staged --redact --no-banner"
