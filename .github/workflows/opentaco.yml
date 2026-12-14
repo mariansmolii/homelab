@@ -23,7 +23,7 @@ jobs:
       deployment: ${{ inputs.operation == 'apply' }}
     steps:
       - name: Check out code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.operation == 'apply' && 'main' || '' }}
           persist-credentials: false
@@ -36,14 +36,14 @@ jobs:
 
       - name: Create GitHub token for Terraform
         id: github-token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.CI_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
           permission-administration: write
 
       - name: Run OpenTaco
-        uses: diggerhq/digger@v0.6.157
+        uses: diggerhq/digger@46af362b7c55047899dfa0cbc29f746d29f3daf0 # v0.6.157
         with:
           no-backend: true
           digger-filename: .github/digger.yml
@@ -62,7 +62,7 @@ jobs:
 
       - name: Report failure to Slack
         if: (failure() || cancelled()) && inputs.operation != 'plan'
-        uses: slackapi/slack-github-action@v4.1.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
           webhook-type: incoming-webhook
