@@ -49,9 +49,9 @@ jobs:
 
       - name: Install tools
         id: tools
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.11
 
       - name: Check formatting
         run: mise run fmt
@@ -91,9 +91,9 @@ jobs:
           persist-credentials: true # Push generated docs back to the PR branch.
 
       - name: Install tools
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.11
 
       - name: Generate docs
         run: mise run docs
