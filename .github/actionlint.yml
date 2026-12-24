@@ -3,6 +3,6 @@ self-hosted-runner:
     - ubuntu-26.04
 
 paths:
-  .github/workflows/{apply,drift}.yml:
+  .github/workflows/{apply,drift,slack}.yml:
     ignore:
       - '^unexpected key "queue" for "concurrency" section\.'

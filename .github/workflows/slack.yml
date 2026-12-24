@@ -1,0 +1,79 @@
+name: Slack
+
+on:
+  workflow_call:
+    inputs:
+      renovate-app:
+        type: string
+      gitleaks:
+        type: string
+      terraform:
+        type: string
+      providers:
+        type: string
+      failed:
+        type: boolean
+        required: true
+    secrets:
+      SLACK_WEBHOOK_URL:
+        required: true
+
+jobs:
+  notify:
+    name: Notify Slack
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    concurrency:
+      group: slack-${{ github.workflow }}-${{ github.ref }}
+      queue: max
+    steps:
+      - name: Check out notification code from the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Read open Renovate pull requests and Dependency Dashboard
+        if: inputs.renovate-app != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.renovate-app }}
+        run: |
+          gh api --method GET --paginate --slurp "repos/$GITHUB_REPOSITORY/issues" \
+            -f "creator=${APP}[bot]" -f state=open -f per_page=100 > "$RUNNER_TEMP/issues.json"
+
+      - name: Restore the last delivered notification state
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/slack-state.json
+          key: slack-v2-${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: slack-v2-${{ github.workflow }}-
+
+      - name: Prepare notification
+        id: message
+        if: github.event_name != 'pull_request' || hashFiles('.github/scripts/slack.py') != ''
+        env:
+          GITLEAKS: ${{ inputs.gitleaks }}
+          TERRAFORM: ${{ inputs.terraform }}
+          PROVIDERS: ${{ inputs.providers }}
+          FAILED: ${{ inputs.failed }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 .github/scripts/slack.py
+
+      - name: Send to Slack
+        if: steps.message.outputs.send == 'true'
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          errors: true
+          payload-file-path: ${{ runner.temp }}/slack.json
+
+      - name: Save notification state
+        if: success() && steps.message.outputs.save == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/slack-state.json
+          key: ${{ steps.cache.outputs.cache-primary-key }}

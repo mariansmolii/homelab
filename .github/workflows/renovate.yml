@@ -48,6 +48,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     concurrency: renovate
+    outputs:
+      app: ${{ steps.app-token.outputs.app-slug }}
     environment:
       name: renovate
       deployment: false
@@ -79,3 +81,19 @@ jobs:
           RENOVATE_ONBOARDING: "false"
           RENOVATE_REQUIRE_CONFIG: required
           RENOVATE_DRY_RUN: ${{ inputs.dry_run && 'full' || '' }}
+
+  notify:
+    needs: renovate
+    if: >-
+      !cancelled() && !inputs.dry_run &&
+      (needs.renovate.result == 'success' || needs.renovate.result == 'failure')
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: ./.github/workflows/slack.yml
+    with:
+      renovate-app: ${{ needs.renovate.result == 'success' && needs.renovate.outputs.app || '' }}
+      failed: ${{ needs.renovate.result == 'failure' }}
+    secrets:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
