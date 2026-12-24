@@ -33,12 +33,17 @@ jobs:
         with:
           args: -color
 
+      - name: Test Slack notifications
+        run: python3 -B -m unittest discover -s .github/scripts -v
+
   gitleaks:
     name: Scan for secrets
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      findings: ${{ steps.report.outputs.findings }}
     env:
       SCAN_RANGE: >-
         ${{ github.event_name == 'pull_request' &&
@@ -59,8 +64,13 @@ jobs:
           GIT_CONFIG_VALUE_0: /github/workspace
         with:
           args: >-
-            git --no-banner --redact=100
+            git --no-banner --redact=100 --report-path=gitleaks.json
             --log-opts="--diff-merges=first-parent ${{ env.SCAN_RANGE }}"
+
+      - name: Fingerprint findings even when Gitleaks blocks the check
+        id: report
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/findings.py gitleaks gitleaks.json >> "$GITHUB_OUTPUT"
 
   trivy:
     name: Scan Terraform
@@ -69,6 +79,9 @@ jobs:
     permissions:
       contents: read
       security-events: write
+    outputs:
+      terraform: ${{ steps.config.outputs.findings }}
+      providers: ${{ steps.providers.outputs.findings }}
     env:
       TRIVY_DISABLE_TELEMETRY: "true"
       TRIVY_SKIP_CHECK_UPDATE: "true"
@@ -91,14 +104,21 @@ jobs:
           tar -xzf trivy.tar.gz trivy
 
       - name: Scan Terraform configuration
+        id: config
+        shell: bash
         run: |
           "$RUNNER_TEMP/trivy" config --misconfig-scanners terraform --exit-code 0 \
-            --format sarif --output "$RUNNER_TEMP/terraform.sarif" .
+            --format json --output "$RUNNER_TEMP/terraform.json" .
+          # Trivy convert uses the JSON file as the SARIF source root.
+          "$RUNNER_TEMP/trivy" convert --format sarif "$RUNNER_TEMP/terraform.json" |
+            jq -e --arg root "file://$(pwd -P)/" '.runs[].originalUriBaseIds.ROOTPATH.uri = $root' \
+              > "$RUNNER_TEMP/terraform.sarif"
           jq -r '
             [.runs[].results[]] |
             "### Terraform findings (\(length))\n",
             (group_by(.ruleId)[] | "- `\(.[0].ruleId)` (\(length))")
           ' "$RUNNER_TEMP/terraform.sarif" >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/findings.py terraform "$RUNNER_TEMP/terraform.json" >> "$GITHUB_OUTPUT"
 
       - name: Upload Terraform findings
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -113,6 +133,7 @@ jobs:
           install_args: terraform
 
       - name: Scan locked provider binaries
+        id: providers
         env:
           TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/providers
         run: |
@@ -129,6 +150,7 @@ jobs:
             "### Terraform provider dependencies\n",
             (.[] | "- `\(.Target | split("/") | last)` (\(.Vulnerabilities | length) findings)")
           ' "$RUNNER_TEMP/providers.json" >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/findings.py providers "$RUNNER_TEMP/providers.json" >> "$GITHUB_OUTPUT"
           "$RUNNER_TEMP/trivy" convert --table-mode detailed "$RUNNER_TEMP/providers.json"
 
   zizmor:
@@ -161,3 +183,26 @@ jobs:
             "### zizmor findings (\(length))\n",
             (group_by(.ruleId)[] | "- `\(.[0].ruleId)` (\(length))")
           ' "$SARIF_FILE" >> "$GITHUB_STEP_SUMMARY"
+
+  notify:
+    needs: [actionlint, gitleaks, trivy, zizmor]
+    if: >-
+      !cancelled() &&
+      (github.ref == 'refs/heads/main' ||
+       (github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]'))
+    permissions:
+      contents: read
+    uses: ./.github/workflows/slack.yml
+    with:
+      gitleaks: ${{ needs.gitleaks.outputs.findings }}
+      terraform: ${{ needs.trivy.outputs.terraform }}
+      providers: ${{ needs.trivy.outputs.providers }}
+      failed: >-
+        ${{ github.event_name == 'schedule' &&
+            (needs.actionlint.result == 'failure' || needs.trivy.result == 'failure' ||
+             needs.zizmor.result == 'failure' ||
+             (needs.gitleaks.result == 'failure' &&
+              (!needs.gitleaks.outputs.findings || needs.gitleaks.outputs.findings == '[]'))) }}
+    secrets:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

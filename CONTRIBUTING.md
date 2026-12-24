@@ -69,3 +69,34 @@ BREAKING CHANGE: Replace subnet_id with subnet_ids and pass a list.
   plans. Share a sanitized summary of infrastructure changes.
 - Resolve review comments and failing checks before merging. Delete the
   branch after merge.
+
+## Slack notifications
+
+Renovate and Security use the same `SLACK_WEBHOOK_URL` as Terraform. After a
+live run, Renovate reports new security PRs or a failed run. Its Monday run
+also summarizes other open PRs and major updates awaiting approval. Empty
+digests and dry runs stay silent.
+
+Security reports new Gitleaks matches by count only. Trivy alerts include
+new HIGH and CRITICAL findings and escalations from HIGH to CRITICAL.
+Slack shows up to five configuration findings and five findings per
+affected provider, with critical ones first in each group. Provider
+alerts list the package, installed version and available fixes. Open the
+linked run for the full report. Renovate lists up to eight PRs per group
+and links to the rest.
+
+Security sends alerts on `main` and in same-repository PRs. Fork and
+Dependabot PRs run the checks without Slack delivery. Scheduled scan
+failures also trigger an alert.
+
+GitHub Actions caches finding fingerprints and Renovate PR numbers after
+successful notification jobs. The first run after setup or cache eviction
+reports all current findings. A PR has its own cache after its first run, so
+an issue introduced by a PR can be reported again when it reaches `main`.
+Older runs on the same ref cannot overwrite newer cached results.
+
+Run the notification tests locally without a webhook or GitHub token.
+
+```sh
+python3 -B -m unittest discover -s .github/scripts -v
+```
