@@ -83,6 +83,7 @@ are optional.
 | `has_projects`, `has_wiki`                                          | `true`                          | Enables Projects and the wiki.                                                     |
 | `has_discussions`                                                   | `false`                         | Enables Discussions.                                                               |
 | `dependabot_alerts`                                                 | `null`                          | Set to `true` to enable Dependabot alerts or `false` to disable them.                |
+| `secret_scanning`                                                   | `null`                          | `true` enables secret scanning and push protection, `false` disables both.         |
 | `merge_methods`                                                     | `["merge", "squash", "rebase"]` | Select at least one merge method.                                                  |
 | `allow_auto_merge`, `allow_update_branch`                           | `false`                         | Controls automatic merging and branch update suggestions.                          |
 | `delete_branch_on_merge`                                            | `true`                          | Deletes the source branch after a pull request merges. Set to `false` to keep it.  |
@@ -114,6 +115,14 @@ separately.
 Omit this setting to leave existing alerts unmanaged when adopting a repository.
 Once Terraform manages alerts, removing the setting or archiving the repository
 removes the resource and disables alerts.
+
+## Secret scanning
+
+Set `secret_scanning = true` for a public repository to enable secret scanning
+and push protection. GitHub does not offer secret scanning for private
+repositories of a personal account.
+
+Omit this setting to leave both unmanaged.
 
 ## Removal
 
@@ -163,7 +172,7 @@ No modules.
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_name"></a> [name](#input\_name) | Repository name without the owner prefix. | `string` | n/a | yes |
-| <a name="input_settings"></a> [settings](#input\_settings) | Repository settings and optional rules for the default branch. | <pre>object({<br/>    description  = optional(string)<br/>    homepage_url = optional(string)<br/>    visibility   = optional(string, "public")<br/>    topics       = optional(set(string), [])<br/>    auto_init    = optional(bool, false)<br/>    is_template  = optional(bool, false)<br/>    archived     = optional(bool, false)<br/><br/>    has_issues      = optional(bool, true)<br/>    has_projects    = optional(bool, true)<br/>    has_wiki        = optional(bool, true)<br/>    has_discussions = optional(bool, false)<br/><br/>    dependabot_alerts = optional(bool)<br/><br/>    merge_methods          = optional(set(string), ["merge", "squash", "rebase"])<br/>    allow_auto_merge       = optional(bool, false)<br/>    allow_update_branch    = optional(bool, false)<br/>    delete_branch_on_merge = optional(bool, true)<br/><br/>    merge_commit_title          = optional(string, "MERGE_MESSAGE")<br/>    merge_commit_message        = optional(string, "PR_TITLE")<br/>    squash_merge_commit_title   = optional(string, "COMMIT_OR_PR_TITLE")<br/>    squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")<br/><br/>    protect_default_branch            = optional(bool, true)<br/>    required_approving_review_count   = optional(number, 0)<br/>    required_review_thread_resolution = optional(bool, false)<br/>    required_status_checks            = optional(set(string), [])<br/>  })</pre> | `{}` | no |
+| <a name="input_settings"></a> [settings](#input\_settings) | Repository settings and optional rules for the default branch. | <pre>object({<br/>    description  = optional(string)<br/>    homepage_url = optional(string)<br/>    visibility   = optional(string, "public")<br/>    topics       = optional(set(string), [])<br/>    auto_init    = optional(bool, false)<br/>    is_template  = optional(bool, false)<br/>    archived     = optional(bool, false)<br/><br/>    has_issues      = optional(bool, true)<br/>    has_projects    = optional(bool, true)<br/>    has_wiki        = optional(bool, true)<br/>    has_discussions = optional(bool, false)<br/><br/>    dependabot_alerts = optional(bool)<br/>    secret_scanning   = optional(bool)<br/><br/>    merge_methods          = optional(set(string), ["merge", "squash", "rebase"])<br/>    allow_auto_merge       = optional(bool, false)<br/>    allow_update_branch    = optional(bool, false)<br/>    delete_branch_on_merge = optional(bool, true)<br/><br/>    merge_commit_title          = optional(string, "MERGE_MESSAGE")<br/>    merge_commit_message        = optional(string, "PR_TITLE")<br/>    squash_merge_commit_title   = optional(string, "COMMIT_OR_PR_TITLE")<br/>    squash_merge_commit_message = optional(string, "COMMIT_MESSAGES")<br/><br/>    protect_default_branch            = optional(bool, true)<br/>    required_approving_review_count   = optional(number, 0)<br/>    required_review_thread_resolution = optional(bool, false)<br/>    required_status_checks            = optional(set(string), [])<br/>  })</pre> | `{}` | no |
 
 ## Outputs
 

@@ -26,6 +26,7 @@ variable "settings" {
     has_discussions = optional(bool, false)
 
     dependabot_alerts = optional(bool)
+    secret_scanning   = optional(bool)
 
     merge_methods          = optional(set(string), ["merge", "squash", "rebase"])
     allow_auto_merge       = optional(bool, false)
@@ -48,6 +49,11 @@ variable "settings" {
   validation {
     condition     = contains(["public", "private"], var.settings.visibility)
     error_message = "Visibility must be public or private."
+  }
+
+  validation {
+    condition     = var.settings.secret_scanning != true || var.settings.visibility == "public"
+    error_message = "Secret scanning can be enabled only for public repositories."
   }
 
   validation {
