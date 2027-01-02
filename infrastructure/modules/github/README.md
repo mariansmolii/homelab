@@ -55,6 +55,11 @@ plan. If it already has a default branch ruleset, import that ruleset into
 `module.github["homelab"].github_repository_ruleset.default_branch[0]` using
 `homelab:<ruleset-id>`. Delete the import blocks after the first apply.
 
+In CI, the token for Terraform covers only the repositories that are listed in
+`.github/workflows/opentaco.yml`. Before you open a pull request for another
+repository, give the GitHub App of `CI_APP_CLIENT_ID` access to it and add its
+name to this list.
+
 The keys in `local.repositories` are also Terraform instance keys. Use a
 `moved` block when renaming a key. For a new repository, set `auto_init = true`
 to create the first commit with a README. To push the first commit yourself,
