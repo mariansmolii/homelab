@@ -27,6 +27,21 @@ resource "github_repository" "this" {
   archived           = var.settings.archived
   archive_on_destroy = true
 
+  # The provider reads both statuses, so a missing block shows up as a change in each plan.
+  dynamic "security_and_analysis" {
+    for_each = var.settings.secret_scanning != null ? [var.settings.secret_scanning ? "enabled" : "disabled"] : []
+
+    content {
+      secret_scanning {
+        status = security_and_analysis.value
+      }
+
+      secret_scanning_push_protection {
+        status = security_and_analysis.value
+      }
+    }
+  }
+
   lifecycle {
     prevent_destroy = true
     ignore_changes  = [template]
